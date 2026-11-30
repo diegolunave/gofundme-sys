@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Apoya una campaña solidaria en Impulsa.">
+  <title>Realizar donación | Impulsa</title>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="logo">impulsa<span>.</span></a>
+
+    <a href="index.html" class="btn btn-outline">
+      Volver al inicio
+    </a>
+  </header>
+
+  <main class="donation-page">
+
+    <div class="donation-heading">
+      <span class="eyebrow">TU APOYO IMPORTA</span>
+      <h1>Haz la diferencia hoy</h1>
+      <p>Selecciona el monto que deseas aportar.</p>
+    </div>
+
+    <div class="checkout-layout">
+
+      <section class="checkout-form">
+
+        <form id="donationForm" novalidate>
+
+          <div class="form-section">
+            <h2>1. Selecciona tu aporte</h2>
+
+            <div class="amount-grid">
+
+              <button type="button" class="amount-option"
+                data-amount="10">$10</button>
+
+              <button type="button" class="amount-option active"
+                data-amount="25">$25</button>
+
+              <button type="button" class="amount-option"
+                data-amount="50">$50</button>
+
+              <button type="button" class="amount-option"
+                data-amount="100">$100</button>
+
+            </div>
+
+            <label for="customAmount">O introduce otro monto ($)</label>
+
+            <input
+              type="number"
+              id="customAmount"
+              min="1"
+              step="0.01"
+              placeholder="Ejemplo: 35"
+            />
+
+          </div>
+
+          <div class="form-section">
+            <h2>2. Tus datos</h2>
+
+            <label for="donorName">Nombre completo</label>
+            <input
+              type="text"
+              id="donorName"
+              placeholder="Tu nombre"
+              required
+            />
+
+            <label for="donorEmail">Correo electrónico</label>
+            <input
+              type="email"
+              id="donorEmail"
+              placeholder="correo@ejemplo.com"
+              required
+            />
+
+            <label class="anonymous-option">
+              <input type="checkbox" id="anonymousDonation">
+              Mostrar mi donación como anónima
+            </label>
+
+          </div>
+
+          <div class="form-section">
+            <h2>3. Mensaje de apoyo</h2>
+
+            <label for="donorMessage">
+              Deja un mensaje (opcional)
+            </label>
+
+            <textarea
+              id="donorMessage"
+              rows="4"
+              placeholder="Escribe unas palabras de apoyo..."
+            ></textarea>
+          </div>
+
+          <div class="demo-notice">
+            <strong>Prototipo académico</strong>
+            <p>
+              Esta es una simulación de donación.
+              No se realizará ningún cobro.
+            </p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            Confirmar donación simulada
+          </button>
+
+          <p id="formMessage" class="form-message"
+            role="status" aria-live="polite"></p>
+
+        </form>
+
+      </section>
+
+      <aside class="checkout-summary">
+
+        <img
+          src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=700&q=75"
+          srcset="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=400&q=75 400w,
+                  https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=700&q=75 700w,
+                  https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1000&q=75 1000w"
+          sizes="(max-width: 768px) 90vw, 35vw"
+          width="700" height="420"
+          loading="lazy" decoding="async"
+          alt="Campaña de apoyo educativo">
+
+        <div class="summary-content">
+          <span class="category">Educación</span>
+
+          <h2>Una oportunidad para aprender</h2>
+
+          <p>Tu colaboración ayudará a adquirir materiales
+            educativos para niños de nuestra comunidad.</p>
+
+          <div class="summary-total">
+            <span>Tu aporte</span>
+            <strong id="selectedAmount">$25.00</strong>
+          </div>
+
+          <a href="campana.html" class="text-link">
+            Volver a la campaña
+          </a>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <a href="index.html" class="logo">impulsa<span>.</span></a>
+    <p>Conectando personas para generar cambios positivos.</p>
+    <small>© 2026 Impulsa. Proyecto académico.</small>
+  </footer>
+
+</body>
+</html>

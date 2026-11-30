@@ -2,8 +2,8 @@
 
 **Nombre del producto:** gofundme-sys  
 **Tipo de producto:** Aplicación web de gestión de campañas de recaudación de fondos  
-**Estado del documento:** Borrador inicial — Sprint 0  
-**Versión:** 0.1  
+**Estado del documento:** Borrador para revisión y aprobación — Sprint 1  
+**Versión:** 0.2  
 
 ## 1. Resumen del producto
 
@@ -129,31 +129,191 @@ Persona autorizada para supervisar el uso de la plataforma.
 4. Revisa los elementos que requieren atención.
 5. Ejecuta únicamente las acciones permitidas y el sistema registra el cambio correspondiente.
 
-## 9. Datos principales del sistema
+## 9. Modelo de datos inicial
 
-Las siguientes entidades son una propuesta conceptual que debe ajustarse al esquema real de la base de datos y a las migraciones del proyecto:
+El modelo lógico inicial se define para PostgreSQL y organiza la información del producto en tres entidades principales: **User**, **Campaign** y **Donation**. **AuditLog** se propone como entidad opcional para registrar operaciones administrativas si el alcance del MVP lo requiere.
 
-- **User:** identificador, nombre, correo electrónico, hash de contraseña, rol, estado y fechas de creación/actualización.
-- **Campaign:** identificador, creador, título, descripción, meta, categoría, estado y fechas relevantes.
-- **Donation:** identificador, campaña, donante (si se encuentra identificado), monto, estado, referencia externa si aplica y fecha.
-- **AuditLog (opcional para el MVP):** identificador del actor, acción, entidad afectada y fecha, para registrar operaciones administrativas importantes.
+> **Estado de implementación:** este es el modelo propuesto para aprobación en Sprint 1; todavía no está implementado en las migraciones del proyecto. En el repositorio actual, `db/migrations/001_init.sql` crea únicamente la tabla de ejemplo `tasks`, y `src/tasks/` corresponde a la funcionalidad demostrativa de la plantilla. La implementación del modelo de crowdfunding debe realizarse posteriormente mediante nuevas migraciones, sin editar una migración que ya se haya aplicado.
 
-No se deben guardar números completos de tarjetas ni códigos de seguridad en estas entidades.
+### 9.1 Entidad User
 
-## 10. Organización propuesta de funcionalidades dentro de src/
+Representa a las personas registradas. Una misma cuenta puede crear campañas y/o realizar donaciones. El rol administrativo se controla mediante el atributo `role`.
 
-La siguiente tabla es una **propuesta de organización**. Antes de implementarla, se debe revisar el contenido real de `src/` y respetar el framework y los patrones existentes. Si el proyecto ya tiene otra estructura, se actualizará esta tabla para reflejarla.
-
-| Funcionalidad | Responsabilidad | Carpeta propuesta |
+| Campo | Tipo PostgreSQL propuesto | Restricciones y finalidad |
 |---|---|---|
-| Autenticación | Registro, inicio/cierre de sesión y control de acceso | `src/auth/` |
-| Usuarios y perfiles | Datos del perfil y operaciones propias del usuario | `src/users/` |
-| Campañas | Creación, edición, listado, detalle y estados | `src/campaigns/` |
-| Donaciones | Registro, estado e historial de aportes | `src/donations/` |
-| Panel administrativo | Supervisión de usuarios y campañas | `src/admin/` |
-| Elementos compartidos | Validaciones, utilidades y componentes reutilizables | `src/shared/` |
+| `id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK; identificador único. |
+| `full_name` | `VARCHAR(120)` | NOT NULL; nombre visible. |
+| `email` | `VARCHAR(255)` | NOT NULL, UNIQUE; almacenar normalizado a minúsculas. |
+| `password_hash` | `TEXT` | NOT NULL; hash seguro, nunca contraseña en texto plano. |
+| `role` | `VARCHAR(20)` | NOT NULL; valores iniciales `user` o `admin`. |
+| `status` | `VARCHAR(20)` | NOT NULL; valores propuestos `active` o `suspended`. |
+| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
+| `updated_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
 
-La ubicación de páginas, componentes visuales, rutas HTTP, servicios y repositorios dependerá de la arquitectura real del proyecto. No se deben crear todas estas carpetas automáticamente si el framework utiliza otra convención.
+### 9.2 Entidad Campaign
+
+Representa una campaña publicada o en preparación y pertenece a un usuario creador.
+
+| Campo | Tipo PostgreSQL propuesto | Restricciones y finalidad |
+|---|---|---|
+| `id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK. |
+| `creator_id` | `BIGINT` | NOT NULL, FK → `users.id`. |
+| `title` | `VARCHAR(160)` | NOT NULL. |
+| `description` | `TEXT` | NOT NULL. |
+| `goal_amount` | `NUMERIC(12,2)` | NOT NULL, CHECK `> 0`. |
+| `currency_code` | `CHAR(3)` | NOT NULL; código de moneda de tres letras. |
+| `category` | `VARCHAR(80)` | NOT NULL. |
+| `status` | `VARCHAR(24)` | NOT NULL; valores propuestos `draft`, `pending_review`, `published`, `paused`, `completed` o `rejected`. |
+| `cover_image_url` | `TEXT` | Nullable; URL o ruta de la imagen de portada. |
+| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
+| `updated_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
+| `published_at` | `TIMESTAMPTZ` | Nullable; fecha en la que se publica. |
+
+El creador solo puede modificar sus propias campañas. Un administrador podrá realizar acciones de moderación autorizadas. La publicación directa o con revisión administrativa queda como decisión pendiente.
+
+### 9.3 Entidad Donation
+
+Representa un aporte asociado a una campaña. El donante registrado puede ser opcional si se aprueba permitir aportes de invitados.
+
+| Campo | Tipo PostgreSQL propuesto | Restricciones y finalidad |
+|---|---|---|
+| `id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK. |
+| `campaign_id` | `BIGINT` | NOT NULL, FK → `campaigns.id`. |
+| `donor_user_id` | `BIGINT` | Nullable, FK → `users.id`; permite identificar al donante registrado. |
+| `donor_name` | `VARCHAR(120)` | Nullable; nombre para aportes de invitados, si se habilitan. |
+| `donor_email` | `VARCHAR(255)` | Nullable; dato privado, no público. |
+| `amount` | `NUMERIC(12,2)` | NOT NULL, CHECK `> 0`. |
+| `currency_code` | `CHAR(3)` | NOT NULL; en el MVP debe coincidir con la moneda de la campaña. |
+| `status` | `VARCHAR(20)` | NOT NULL; valores propuestos `pending`, `confirmed`, `failed` o `test`. |
+| `payment_reference` | `VARCHAR(255)` | Nullable; referencia del proveedor, nunca datos de tarjeta. |
+| `is_anonymous` | `BOOLEAN` | NOT NULL, DEFAULT `false`; controla la visibilidad pública del nombre. |
+| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
+| `updated_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
+
+Las donaciones pendientes o fallidas no deben incrementar el total recaudado. Los aportes de prueba deben distinguirse claramente de los fondos reales. Mientras no exista un proveedor de pagos aprobado y configurado, el MVP utilizará registros simulados o un entorno de pruebas; no se almacenarán números completos de tarjetas ni códigos de seguridad.
+
+### 9.4 Entidad opcional AuditLog
+
+Se propone para registrar acciones relevantes de administración y facilitar la trazabilidad. Su inclusión en el MVP requiere aprobación.
+
+| Campo | Tipo PostgreSQL propuesto | Restricciones y finalidad |
+|---|---|---|
+| `id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK. |
+| `actor_user_id` | `BIGINT` | FK → `users.id`; usuario que realizó la acción. |
+| `action` | `VARCHAR(80)` | NOT NULL; nombre de la acción. |
+| `entity_type` | `VARCHAR(40)` | NOT NULL; entidad afectada. |
+| `entity_id` | `BIGINT` | Nullable; identificador del registro afectado. |
+| `details` | `JSONB` | Nullable; metadatos no sensibles. |
+| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
+
+No se deben registrar contraseñas, tokens, datos completos de tarjetas ni otros secretos en `details`.
+
+### 9.5 Relaciones y cardinalidades
+
+- **User 1:N Campaign:** un usuario puede crear varias campañas; cada campaña pertenece a un solo creador.
+- **User 1:N Donation:** un usuario registrado puede realizar varias donaciones; una donación puede no tener `donor_user_id` si se habilitan aportes de invitados.
+- **Campaign 1:N Donation:** una campaña puede recibir muchas donaciones; cada donación pertenece a una sola campaña.
+- **User 1:N AuditLog:** un usuario autorizado puede originar varios registros de auditoría; cada registro corresponde a un actor.
+
+### 9.6 Diagrama entidad-relación
+
+```mermaid
+erDiagram
+    USERS ||--o{ CAMPAIGNS : creates
+    USERS o|--o{ DONATIONS : makes
+    CAMPAIGNS ||--o{ DONATIONS : receives
+    USERS ||--o{ AUDIT_LOGS : performs
+
+    USERS {
+        bigint id PK
+        varchar full_name
+        varchar email UK
+        text password_hash
+        varchar role
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CAMPAIGNS {
+        bigint id PK
+        bigint creator_id FK
+        varchar title
+        text description
+        numeric goal_amount
+        char currency_code
+        varchar category
+        varchar status
+        text cover_image_url
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz published_at
+    }
+
+    DONATIONS {
+        bigint id PK
+        bigint campaign_id FK
+        bigint donor_user_id FK
+        varchar donor_name
+        varchar donor_email
+        numeric amount
+        char currency_code
+        varchar status
+        varchar payment_reference
+        boolean is_anonymous
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    AUDIT_LOGS {
+        bigint id PK
+        bigint actor_user_id FK
+        varchar action
+        varchar entity_type
+        bigint entity_id
+        jsonb details
+        timestamptz created_at
+    }
+```
+
+### 9.7 Reglas de integridad iniciales
+
+1. `users.email` debe ser único y normalizado.
+2. `campaigns.creator_id` debe referenciar un usuario existente.
+3. `campaigns.goal_amount` debe ser mayor que cero.
+4. `donations.campaign_id` debe referenciar una campaña existente.
+5. `donations.amount` debe ser mayor que cero.
+6. `donations.donor_user_id` puede ser NULL únicamente si se aprueban aportes de invitados.
+7. La moneda de la donación debe coincidir con la moneda de la campaña en la primera versión.
+8. El total recaudado se calcula en el servidor a partir de las donaciones contabilizables; no se acepta como confiable una cifra enviada por el navegador.
+9. Las donaciones `pending` y `failed` no se contabilizan como recaudación confirmada.
+10. Las operaciones administrativas deben validar permisos en el servidor.
+11. No se almacenan datos completos de tarjetas ni códigos de seguridad.
+
+### 9.8 Índices recomendados
+
+- Índice único sobre `users.email`.
+- Índice sobre `campaigns.creator_id`.
+- Índice compuesto sobre `campaigns.status` y `campaigns.created_at` para listados.
+- Índice compuesto sobre `donations.campaign_id` y `donations.status` para consultar los aportes contabilizables.
+- Índice sobre `donations.donor_user_id` para consultar el historial de un donante.
+
+## 10. Organización propuesta según la arquitectura del repositorio
+
+El repositorio documenta una arquitectura orientada a funcionalidades (*screaming architecture*) en `docs/arquitectura.md`. La implementación futura debe seguir esa convención y no crear carpetas organizadas por capas técnicas.
+
+| Funcionalidad | Responsabilidad | Ubicación propuesta |
+|---|---|---|
+| Usuarios | Registro, autenticación, perfiles y roles | `src/users/` |
+| Campañas | Creación, edición, listado, detalle y estados | `src/campaigns/` |
+| Donaciones | Registro de aportes, estados e historial | `src/donations/` |
+| Administración | Moderación y supervisión, si se mantiene como funcionalidad independiente | `src/admin/` |
+| Elementos compartidos | Configuración, conexión a DB, logger y utilidades compartidas | `src/shared/` |
+| Arranque de la aplicación | Montaje de rutas y servidor | `src/app/` |
+
+Cada funcionalidad nueva debe organizarse siguiendo los patrones del proyecto (`*.model.ts`, `*.repository.ts`, `*.routes.ts`, `*.api.ts`, `*.view.ts`, según aplique). Las migraciones de PostgreSQL deben ubicarse en `db/migrations/` y añadirse como nuevos archivos numerados; no se debe editar una migración que ya se haya aplicado.
+
+**Estado actual del repositorio:** `src/tasks/` y `db/migrations/001_init.sql` todavía contienen la funcionalidad de ejemplo de la plantilla. Este Sprint define el modelo conceptual del producto; no afirma que las funcionalidades de usuarios, campañas y donaciones ya estén implementadas.
 
 ## 11. Indicadores iniciales de éxito
 
@@ -188,3 +348,12 @@ Estas decisiones deben documentarse antes de considerarlas requisitos definitivo
 5. Panel del creador.
 6. Panel administrativo básico.
 7. Pruebas, validaciones y documentación.
+
+
+## 14. Historial de versiones
+
+| Versión | Sprint | Cambios |
+|---|---|---|
+| 0.1 | Sprint 0 | Resumen, problema, objetivos, usuarios, alcance, requisitos y datos principales conceptuales. |
+| 0.2 | Sprint 1 | Modelo de datos inicial detallado, tipos PostgreSQL propuestos, claves, cardinalidades, reglas de integridad, índices y decisiones pendientes de aprobación. |
+

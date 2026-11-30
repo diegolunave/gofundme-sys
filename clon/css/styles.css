@@ -1,0 +1,852 @@
+
+:root {
+  --primary: #176b57;
+  --primary-dark: #105342;
+  --secondary: #e6f2ec;
+  --accent: #f4b942;
+  --background: #ffffff;
+  --surface: #f7f9f7;
+  --text: #202923;
+  --muted: #69756e;
+  --border: #e4e9e5;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.header {
+  min-height: 76px;
+  padding: 0 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: white;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -1.5px;
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nav a:hover {
+  color: var(--primary);
+}
+
+.menu-toggle {
+  display: none;
+  border: 0;
+  background: none;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 13px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: .2s ease;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--secondary);
+}
+
+.hero {
+  padding: 75px 7%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 55px;
+  background: var(--surface);
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+  margin: 18px 0;
+}
+
+.hero h1 span {
+  color: var(--primary);
+}
+
+.hero-content > p {
+  color: var(--muted);
+  max-width: 480px;
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-image img {
+  width: 100%;
+  height: 390px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 45px;
+  margin-top: 40px;
+}
+
+.hero-stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-stats strong {
+  font-size: 23px;
+  color: var(--primary);
+}
+
+.hero-stats small {
+  color: var(--muted);
+}
+
+.campaign-section {
+  padding: 85px 7%;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 35px;
+}
+
+.section-heading h2,
+.how-section h2 {
+  font-size: 34px;
+  margin: 8px 0;
+  letter-spacing: -1px;
+}
+
+.section-heading p {
+  color: var(--muted);
+}
+
+.text-link {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.campaign-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: white;
+  transition: .2s ease;
+}
+
+.campaign-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.08);
+}
+
+.campaign-card > img {
+  width: 100%;
+  height: 210px;
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+}
+
+.campaign-info {
+  padding: 22px;
+}
+
+.category {
+  display: inline-block;
+  background: var(--secondary);
+  color: var(--primary);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.campaign-info h3 {
+  margin: 13px 0 8px;
+  font-size: 20px;
+}
+
+.campaign-info p {
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 68px;
+}
+
+.progress-info {
+  display: flex;
+  gap: 6px;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.progress-info span {
+  color: var(--muted);
+}
+
+.progress {
+  width: 100%;
+  height: 8px;
+  background: #e8eee9;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 10px 0 20px;
+}
+
+.progress div {
+  height: 100%;
+  background: var(--primary);
+  border-radius: inherit;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.how-section {
+  background: var(--secondary);
+  padding: 80px 7%;
+  text-align: center;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  margin-top: 45px;
+}
+
+.steps-grid article {
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+}
+
+.step-number {
+  display: inline-block;
+  color: var(--primary);
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.steps-grid p {
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.footer {
+  background: #183c32;
+  color: white;
+  padding: 45px 7%;
+  text-align: center;
+}
+
+.footer .logo {
+  color: white;
+}
+
+.footer p {
+  margin: 12px 0;
+  color: #d2e1da;
+}
+
+.footer small {
+  color: #b7c8c0;
+}
+
+@media (max-width: 768px) {
+  .header {
+    min-height: 68px;
+    padding: 0 5%;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    z-index: 10;
+    top: 68px;
+    left: 0;
+    width: 100%;
+    padding: 22px;
+    background: white;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav.active {
+    display: flex;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 55px 5%;
+    gap: 35px;
+  }
+
+  .hero-image img {
+    height: 280px;
+  }
+
+  .hero-stats {
+    gap: 25px;
+  }
+
+  .campaign-section {
+    padding: 60px 5%;
+  }
+
+  .section-heading {
+    align-items: start;
+    gap: 15px;
+  }
+
+  .section-heading h2,
+  .how-section h2 {
+    font-size: 27px;
+  }
+
+  .campaign-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  .hero h1 {
+    font-size: 39px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .section-heading {
+    flex-direction: column;
+  }
+}
+
+/* =====================================
+   PANTALLA 2: DETALLE DE CAMPAÑA
+===================================== */
+
+.detail-container {
+  max-width: 1250px;
+  margin: auto;
+  padding: 35px 5% 80px;
+}
+
+.breadcrumb {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+.breadcrumb a {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1.7fr 0.9fr;
+  gap: 45px;
+  align-items: start;
+}
+
+.detail-cover {
+  width: 100%;
+  height: 360px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 15px;
+  margin-bottom: 25px;
+}
+
+.detail-main h1 {
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.2;
+  margin: 15px 0;
+  letter-spacing: -1px;
+}
+
+.detail-organizer {
+  color: var(--muted);
+  margin-bottom: 35px;
+  font-size: 14px;
+}
+
+.detail-story h2 {
+  font-size: 23px;
+  margin: 25px 0 12px;
+}
+
+.detail-story p {
+  color: #59655e;
+  margin-bottom: 17px;
+}
+
+.detail-list {
+  padding-left: 22px;
+  color: #59655e;
+}
+
+.detail-list li {
+  margin-bottom: 10px;
+}
+
+.organizer-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-top: 1px solid var(--border);
+  margin-top: 35px;
+  padding-top: 25px;
+}
+
+.organizer-avatar {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.organizer-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.donation-sidebar {
+  position: sticky;
+  top: 20px;
+}
+
+.donation-summary,
+.share-card {
+  border: 1px solid var(--border);
+  padding: 27px;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 5px 20px rgba(0,0,0,.04);
+}
+
+.donation-summary h2 {
+  font-size: 31px;
+  margin-top: 15px;
+  color: var(--primary);
+}
+
+.donation-summary h2 small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.goal-text {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.large-progress {
+  height: 12px;
+  margin: 20px 0;
+}
+
+.campaign-metrics {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.campaign-metrics div {
+  display: flex;
+  flex-direction: column;
+}
+
+.campaign-metrics strong {
+  font-size: 20px;
+}
+
+.campaign-metrics span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.secure-note {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.share-card {
+  margin-top: 20px;
+}
+
+.share-card h3 {
+  font-size: 17px;
+}
+
+.share-card p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0 15px;
+}
+
+
+/* =====================================
+   PANTALLA 3: DONACIONES
+===================================== */
+
+.donation-page {
+  background: var(--surface);
+  min-height: 80vh;
+  padding: 55px 5% 80px;
+}
+
+.donation-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.donation-heading h1 {
+  font-size: 38px;
+  margin: 10px 0;
+}
+
+.donation-heading p {
+  color: var(--muted);
+}
+
+.checkout-layout {
+  max-width: 1050px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.3fr .8fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.checkout-form,
+.checkout-summary {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 30px;
+}
+
+.form-section {
+  margin-bottom: 30px;
+}
+
+.form-section h2 {
+  font-size: 19px;
+  margin-bottom: 20px;
+}
+
+.amount-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.amount-option {
+  padding: 15px 5px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.amount-option:hover,
+.amount-option.active {
+  border-color: var(--primary);
+  background: var(--secondary);
+  color: var(--primary);
+}
+
+.form-section label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 13px 0 8px;
+}
+
+.form-section input:not([type="checkbox"]),
+.form-section textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce3dd;
+  border-radius: 8px;
+  font: inherit;
+  outline: none;
+  background: white;
+}
+
+.form-section input:focus,
+.form-section textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(23,107,87,.10);
+}
+
+.anonymous-option {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400 !important;
+}
+
+.anonymous-option input {
+  accent-color: var(--primary);
+  width: 17px;
+  height: 17px;
+}
+
+.checkout-summary {
+  padding: 0;
+  overflow: hidden;
+}
+
+.checkout-summary > img {
+  width: 100%;
+  height: 200px;
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+}
+
+.summary-content {
+  padding: 23px;
+}
+
+.summary-content h2 {
+  font-size: 21px;
+  margin: 12px 0;
+}
+
+.summary-content p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  margin: 25px 0;
+  padding-top: 20px;
+}
+
+.summary-total strong {
+  font-size: 23px;
+  color: var(--primary);
+}
+
+.demo-notice {
+  background: var(--secondary);
+  border-left: 4px solid var(--primary);
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 22px;
+}
+
+.demo-notice strong {
+  color: var(--primary);
+}
+
+.demo-notice p {
+  font-size: 13px;
+  margin-top: 5px;
+  color: var(--muted);
+}
+
+.form-message {
+  margin-top: 15px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-message.success {
+  color: var(--primary);
+}
+
+.form-message.error {
+  color: #b42318;
+}
+
+
+/* =====================================
+   RESPONSIVE: CAMPAÑA Y DONACIÓN
+===================================== */
+
+@media (max-width: 768px) {
+  .detail-layout,
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-container {
+    padding: 25px 5% 55px;
+  }
+
+  .detail-cover {
+    height: 260px;
+  }
+
+  .donation-sidebar {
+    position: static;
+  }
+
+  .donation-page {
+    padding: 40px 5%;
+  }
+
+  .donation-heading h1 {
+    font-size: 30px;
+  }
+
+  .checkout-form {
+    padding: 22px;
+  }
+
+  .checkout-summary {
+    order: -1;
+  }
+}
+
+@media (max-width: 400px) {
+  .amount-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .donation-summary {
+    padding: 20px;
+  }
+
+  .detail-cover {
+    height: 220px;
+  }
+}
+
+
+/* Sprint 1: foco visible y estabilidad de medios */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.hero-image,
+.campaign-card > img,
+.detail-cover,
+.checkout-summary > img {
+  background: var(--surface);
+}
