@@ -1,87 +1,160 @@
-# Arquitectura · Screaming architecture
 
-Este proyecto usa **screaming architecture** (arquitectura que grita): al abrir `src/` se entiende
-**de qué trata el producto**, no con qué tecnología está hecho. Cada carpeta de primer nivel es una
-**funcionalidad del negocio**, y cada funcionalidad contiene todo lo suyo: modelo, SQL, API y pantalla.
+# Arquitectura · Screaming Architecture
 
-> El término viene de Robert C. Martin: así como el plano de una casa "grita" *cocina*, *dormitorio*,
-> *baño*, la estructura de un sistema debe gritar *ventas*, *inventario*, *clientes*, no
-> *controllers*, *models*, *services*.
+Este proyecto utiliza **Screaming Architecture**: la estructura del código debe mostrar claramente de qué trata el producto y cuáles son sus funcionalidades principales.
 
-## Estructura
+Gofundme-sys es un sistema de gestión de campañas de recaudación de fondos, donaciones y usuarios.
 
-```
+Cada carpeta de primer nivel dentro de `src/` representa una funcionalidad del negocio o un espacio de infraestructura compartida.
+
+## Estructura del proyecto
+
+```text
 src/
-├── tasks/                  ← FUNCIONALIDAD de ejemplo: reemplázala por las tuyas
-│   ├── task.model.ts       tipos + validación Zod (los usan la API y el frontend)
-│   ├── task.repository.ts  SQL escrito a mano y parametrizado
-│   ├── task.routes.ts      endpoints HTTP de la funcionalidad
-│   ├── task.api.ts         llamadas del frontend a esos endpoints
-│   └── task.view.ts        pantalla (DOM)
-├── shared/                 ← lo técnico y reutilizable, sin reglas de ningún negocio
-│   ├── config.ts  db.ts  logger.ts  http-client.ts  operation-log.ts
-│   ├── structures/         tus estructuras de datos (E3): pila, lista, cola, tabla hash
-│   └── algorithms/         tus algoritmos (E4): ordenamiento, búsqueda, benchmark
-└── app/                    ← arranque: conecta las funcionalidades
-    ├── server.ts           arranca la API y maneja las señales (SIGINT, SIGTERM)
-    ├── create-app.ts       monta las rutas de cada funcionalidad
-    └── web/                index.html, main.ts (arranca las pantallas), styles.css
+├── users/                       # Gestión de usuarios y roles
+│   └── user.model.ts            # Tipos y validaciones de usuarios
+│
+├── campaigns/                   # Gestión de campañas
+│   └── campaign.model.ts        # Tipos y estados de campañas
+│
+├── donations/                   # Gestión de donaciones
+│   └── donation.model.ts        # Tipos y estados de donaciones
+│
+├── tasks/                       # Funcionalidad demostrativa temporal
+│   ├── task.model.ts
+│   ├── task.repository.ts
+│   ├── task.routes.ts
+│   ├── task.api.ts
+│   └── task.view.ts
+│
+├── shared/                      # Código técnico reutilizable
+│   ├── config.ts
+│   ├── db.ts
+│   ├── logger.ts
+│   ├── http-client.ts
+│   ├── operation-log.ts
+│   ├── structures/
+│   └── algorithms/
+│
+└── app/                         # Arranque y composición de la aplicación
+    ├── server.ts
+    ├── create-app.ts
+    └── web/
+        ├── index.html
+        ├── main.ts
+        └── styles.css
 ```
 
-## Cómo se ve en un producto real
+La carpeta `tasks/` se conserva temporalmente porque pertenece a la plantilla inicial y todavía está conectada con la aplicación, las pruebas y la base de datos. Se retirará cuando sea sustituida por las funcionalidades definitivas.
 
-Ejemplo, proyecto 1 · *Punto de venta para bodega*:
+## Funcionalidades del producto
 
+### Users (usuarios)
+
+Ubicación: `src/users/`
+
+Responsabilidades:
+
+- Representar a las personas registradas.
+- Definir los roles de usuario y administrador.
+- Gestionar los estados de las cuentas.
+- Proporcionar los tipos y validaciones relacionados con usuarios.
+
+### Campaigns (campañas)
+
+Ubicación: `src/campaigns/`
+
+Responsabilidades:
+
+- Representar las campañas de recaudación.
+- Gestionar sus objetivos económicos y monedas.
+- Definir sus estados: borrador, revisión, publicada, pausada, completada o rechazada.
+- Identificar al usuario creador de cada campaña.
+
+### Donations (donaciones)
+
+Ubicación: `src/donations/`
+
+Responsabilidades:
+
+- Representar los aportes realizados a las campañas.
+- Identificar al donante cuando corresponda.
+- Gestionar importes, monedas y estados de las donaciones.
+- Controlar la visibilidad anónima de los donantes.
+
+### Shared (compartido)
+
+Ubicación: `src/shared/`
+
+Contiene herramientas reutilizables que no pertenecen exclusivamente a una funcionalidad del negocio, como la conexión a PostgreSQL, configuración, registro de operaciones, estructuras de datos y algoritmos.
+
+### App (aplicación)
+
+Ubicación: `src/app/`
+
+Es el punto de composición y arranque del sistema. Conecta las funcionalidades, monta las rutas y pone en funcionamiento la aplicación web.
+
+## Reglas de arquitectura
+
+| Regla | Descripción |
+|---|---|
+| Organización por funcionalidades | Cada carpeta de primer nivel representa una funcionalidad del producto. |
+| Modelos por funcionalidad | Cada funcionalidad debe contener su propio archivo `*.model.ts`. |
+| Sin capas técnicas globales | No crear carpetas globales como `controllers/`, `models/`, `services/` o `repositories/` dentro de `src/`. |
+| Independencia de shared | `shared/` no debe importar código de las funcionalidades. |
+| Dirección de dependencias | Las funcionalidades no deben importar código de `app/`. |
+| Responsabilidad de app | `app/` conecta las funcionalidades y configura el arranque. |
+| Base de datos | Las migraciones SQL se mantienen en `db/migrations/`. |
+
+## Organización interna de las funcionalidades
+
+Cuando se implemente completamente una funcionalidad, sus archivos se mantendrán dentro de su propia carpeta.
+
+Ejemplo:
+
+```text
+src/campaigns/
+├── campaign.model.ts
+├── campaign.repository.ts
+├── campaign.routes.ts
+├── campaign.api.ts
+└── campaign.view.ts
 ```
-src/
-├── products/      catálogo, código de barras, precios
-├── inventory/     existencias, entradas, ajustes
-├── sales/         venta, carrito, deshacer (usa shared/structures/stack.ts)
-├── customers/     clientes y su historial
-├── reports/       reporte de ventas con JOIN y gráfico en Canvas
-├── auth/          registro, inicio de sesión y roles
-├── shared/
-└── app/
-```
 
-Sin leer una línea de código se sabe que es un sistema de ventas. Con capas técnicas
-(`controllers/`, `models/`, `services/`) podría ser cualquier cosa.
+La estructura puede variar según las necesidades de cada funcionalidad, pero no se deben separar sus archivos en carpetas globales organizadas por capas técnicas.
 
-## Reglas
+## Pruebas de arquitectura
 
-| Regla | Por qué |
-| --- | --- |
-| Una carpeta por funcionalidad, con nombre del negocio en inglés y en plural (`sales`, `appointments`) | La estructura cuenta qué hace el producto |
-| Cada funcionalidad tiene su `*.model.ts` | Sus tipos son el contrato entre API, base de datos y pantalla |
-| Prohibidas en `src/` las carpetas por capa técnica: `controllers`, `models`, `services`, `routes`, `views`, `utils`, `lib`, `server`, `web`… | Repartirían una funcionalidad en cinco lugares |
-| `shared/` no importa nada de ninguna funcionalidad | Lo compartido no puede depender del negocio |
-| Las funcionalidades no importan nada de `app/` | `app/` conecta las funcionalidades, no al revés |
-| Una funcionalidad puede usar otra solo a través de su `*.model.ts` o su repositorio | Así el acoplamiento se ve y se controla |
-| Las migraciones viven en `db/migrations/` | PostgreSQL necesita un único orden de migraciones |
+El archivo `tests/unit/architecture.test.ts` verifica las reglas principales de organización del proyecto.
 
-`tests/unit/architecture.test.ts` comprueba estas reglas en cada `npm test` y en la CI. Si alguien crea
-`src/controllers/`, la CI queda en rojo.
+Estas pruebas permiten detectar:
 
-## Cómo agregar una funcionalidad nueva
+- Carpetas globales organizadas por capas técnicas.
+- Dependencias incorrectas desde `shared/`.
+- Dependencias de las funcionalidades hacia `app/`.
+- Funcionalidades que no contienen su propio archivo `*.model.ts`.
 
-1. Crea la carpeta: `src/sales/`.
-2. `sale.model.ts`: tipos y esquema Zod.
-3. Migración `db/migrations/00N_sales.sql` con sus tablas.
-4. `sale.repository.ts`: el SQL.
-5. `sale.routes.ts`: los endpoints. Móntalos en `src/app/create-app.ts`: `app.use('/api/sales', …)`.
-6. `sale.api.ts` y `sale.view.ts`: la pantalla. Arráncala en `src/app/web/main.ts`.
-7. Pruebas en `tests/integration/sales.api.test.ts`.
+La arquitectura debe mantenerse válida durante el desarrollo y en las ejecuciones de integración continua (CI).
 
-## Diagrama
+## Diagrama general
 
 ```mermaid
-flowchart LR
-  U[Navegador] -->|HTTP| W[app/web<br/>main.ts]
-  W --> V[funcionalidad/*.view.ts<br/>*.api.ts]
-  V -->|fetch /api| R[funcionalidad/*.routes.ts]
-  R --> P[funcionalidad/*.repository.ts]
-  P -->|SQL parametrizado| D[(PostgreSQL)]
-  R -. usa .-> S[shared/<br/>structures · algorithms · logger]
+flowchart TD
+    USER[Usuarios del sistema]
+
+    USER --> USERS[users/]
+    USER --> CAMPAIGNS[campaigns/]
+    USER --> DONATIONS[donations/]
+
+    USERS --> APP[app/]
+    CAMPAIGNS --> APP
+    DONATIONS --> APP
+
+    APP --> SHARED[shared/]
+    APP --> DB[(PostgreSQL)]
+
+    SHARED --> DB
 ```
 
-Actualiza esta sección con las funcionalidades de tu producto (historia H2.1).
+La arquitectura permite que cada funcionalidad evolucione de manera organizada, manteniendo separadas sus responsabilidades y facilitando el mantenimiento del sistema.
+
