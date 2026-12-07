@@ -131,9 +131,9 @@ Persona autorizada para supervisar el uso de la plataforma.
 
 ## 9. Modelo de datos inicial
 
-El modelo lógico inicial se define para PostgreSQL y organiza la información del producto en tres entidades principales: **User**, **Campaign** y **Donation**. **AuditLog** se propone como entidad opcional para registrar operaciones administrativas si el alcance del MVP lo requiere.
+El modelo lógico inicial se define para PostgreSQL y organiza la información del producto en cinco tablas principales: **User**, **Campaign**, **Donation**, **Category** y **CampaignCategory**. Estas tablas permiten gestionar usuarios, campañas, donaciones y clasificaciones mediante una relación muchos a muchos (M:N). **AuditLog** se mantiene como entidad opcional para registrar operaciones administrativas si el alcance del MVP lo requiere.
 
-> **Estado de implementación:** este es el modelo propuesto para aprobación en Sprint 1; todavía no está implementado en las migraciones del proyecto. En el repositorio actual, `db/migrations/001_init.sql` crea únicamente la tabla de ejemplo `tasks`, y `src/tasks/` corresponde a la funcionalidad demostrativa de la plantilla. La implementación del modelo de crowdfunding debe realizarse posteriormente mediante nuevas migraciones, sin editar una migración que ya se haya aplicado.
+> **Estado de implementación:** este es el modelo propuesto para diseño y revisión en Sprint 2; todavía no está implementado en las migraciones del proyecto. En el repositorio actual, `db/migrations/001_init.sql` crea únicamente la tabla de ejemplo `tasks`, y `src/tasks/` corresponde a la funcionalidad demostrativa de la plantilla. La implementación del modelo de crowdfunding debe realizarse posteriormente mediante nuevas migraciones, sin editar una migración que ya se haya aplicado.
 
 ### 9.1 Entidad User
 
@@ -162,7 +162,6 @@ Representa una campaña publicada o en preparación y pertenece a un usuario cre
 | `description` | `TEXT` | NOT NULL. |
 | `goal_amount` | `NUMERIC(12,2)` | NOT NULL, CHECK `> 0`. |
 | `currency_code` | `CHAR(3)` | NOT NULL; código de moneda de tres letras. |
-| `category` | `VARCHAR(80)` | NOT NULL. |
 | `status` | `VARCHAR(24)` | NOT NULL; valores propuestos `draft`, `pending_review`, `published`, `paused`, `completed` o `rejected`. |
 | `cover_image_url` | `TEXT` | Nullable; URL o ruta de la imagen de portada. |
 | `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
@@ -208,20 +207,48 @@ Se propone para registrar acciones relevantes de administración y facilitar la 
 
 No se deben registrar contraseñas, tokens, datos completos de tarjetas ni otros secretos en `details`.
 
-### 9.5 Relaciones y cardinalidades
+### 9.5 Entidad Category
+
+Representa las categorías disponibles para clasificar las campañas de recaudación.
+
+| Campo | Tipo PostgreSQL propuesto | Restricciones y finalidad |
+|---|---|---|
+| `id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK; identificador único. |
+| `name` | `VARCHAR(80)` | NOT NULL, UNIQUE; nombre de la categoría. |
+| `slug` | `VARCHAR(100)` | NOT NULL, UNIQUE; identificador legible para URLs. |
+| `description` | `TEXT` | Nullable; descripción de la categoría. |
+| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()`. |
+
+### 9.6 Entidad CampaignCategory
+
+Relaciona las campañas con las categorías disponibles. Permite que una campaña pertenezca a varias categorías y que una categoría esté asociada a varias campañas.
+
+| Campo | Tipo PostgreSQL propuesto | Restricciones y finalidad |
+|---|---|---|
+| `campaign_id` | `BIGINT` | NOT NULL, PK compuesta, FK → `campaigns.id`. |
+| `category_id` | `BIGINT` | NOT NULL, PK compuesta, FK → `categories.id`. |
+
+La clave primaria compuesta será `PRIMARY KEY (campaign_id, category_id)`. Esta restricción evita que una misma categoría se asigne más de una vez a una campaña.
+
+### 9.7 Relaciones y cardinalidades
 
 - **User 1:N Campaign:** un usuario puede crear varias campañas; cada campaña pertenece a un solo creador.
 - **User 1:N Donation:** un usuario registrado puede realizar varias donaciones; una donación puede no tener `donor_user_id` si se habilitan aportes de invitados.
 - **Campaign 1:N Donation:** una campaña puede recibir muchas donaciones; cada donación pertenece a una sola campaña.
 - **User 1:N AuditLog:** un usuario autorizado puede originar varios registros de auditoría; cada registro corresponde a un actor.
+- **Campaign 1:N CampaignCategory:** una campaña puede tener varias asociaciones con categorías.
+- **Category 1:N CampaignCategory:** una categoría puede estar asociada a varias campañas.
+- **Campaign M:N Category:** una campaña puede pertenecer a varias categorías y una categoría puede clasificar varias campañas. Esta relación se implementa mediante la tabla intermedia `campaign_categories`.
 
-### 9.6 Diagrama entidad-relación
+### 9.8 Diagrama entidad-relación
 
 ```mermaid
 erDiagram
     USERS ||--o{ CAMPAIGNS : creates
     USERS o|--o{ DONATIONS : makes
     CAMPAIGNS ||--o{ DONATIONS : receives
+    CAMPAIGNS ||--o{ CAMPAIGN_CATEGORIES : has
+    CATEGORIES ||--o{ CAMPAIGN_CATEGORIES : classifies
     USERS ||--o{ AUDIT_LOGS : performs
 
     USERS {
@@ -242,7 +269,6 @@ erDiagram
         text description
         numeric goal_amount
         char currency_code
-        varchar category
         varchar status
         text cover_image_url
         timestamptz created_at
@@ -265,6 +291,19 @@ erDiagram
         timestamptz updated_at
     }
 
+    CATEGORIES {
+        bigint id PK
+        varchar name UK
+        varchar slug UK
+        text description
+        timestamptz created_at
+    }
+
+    CAMPAIGN_CATEGORIES {
+        bigint campaign_id PK, FK
+        bigint category_id PK, FK
+    }
+
     AUDIT_LOGS {
         bigint id PK
         bigint actor_user_id FK
@@ -276,7 +315,7 @@ erDiagram
     }
 ```
 
-### 9.7 Reglas de integridad iniciales
+### 9.9 Reglas de integridad iniciales
 
 1. `users.email` debe ser único y normalizado.
 2. `campaigns.creator_id` debe referenciar un usuario existente.
@@ -289,8 +328,13 @@ erDiagram
 9. Las donaciones `pending` y `failed` no se contabilizan como recaudación confirmada.
 10. Las operaciones administrativas deben validar permisos en el servidor.
 11. No se almacenan datos completos de tarjetas ni códigos de seguridad.
+12. `categories.name` debe ser único.
+13. `categories.slug` debe ser único.
+14. `campaign_categories.campaign_id` debe referenciar una campaña existente.
+15. `campaign_categories.category_id` debe referenciar una categoría existente.
+16. La combinación de `campaign_id` y `category_id` debe ser única mediante una clave primaria compuesta.
 
-### 9.8 Índices recomendados
+### 9.10 Índices recomendados
 
 - Índice único sobre `users.email`.
 - Índice sobre `campaigns.creator_id`.
@@ -356,4 +400,5 @@ Estas decisiones deben documentarse antes de considerarlas requisitos definitivo
 |---|---|---|
 | 0.1 | Sprint 0 | Resumen, problema, objetivos, usuarios, alcance, requisitos y datos principales conceptuales. |
 | 0.2 | Sprint 1 | Modelo de datos inicial detallado, tipos PostgreSQL propuestos, claves, cardinalidades, reglas de integridad, índices y decisiones pendientes de aprobación. |
+| 0.3 | Sprint 2 | Se agregan las entidades Category y CampaignCategory para representar la relación M:N entre campañas y categorías; se actualizan relaciones, diagrama ER y reglas de integridad. |
 
