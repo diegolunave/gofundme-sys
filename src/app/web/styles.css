@@ -1,4 +1,4 @@
-/* Estilos base de la plantilla. Reemplázalos por el sistema de diseño de tu producto. */
+/* Estilos base de la plantilla. ReemplÃ¡zalos por el sistema de diseÃ±o de tu producto. */
 :root {
   --bg: #f7f7f5;
   --surface: #ffffff;
@@ -145,4 +145,38 @@ button.link {
 .site-footer {
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+
+/* Controles de importaciÃ³n y exportaciÃ³n CSV */
+.history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.history-controls label {
+  margin: 0;
+}
+
+input[type='file'] {
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+#csv-message {
+  min-height: 1.5em;
+  margin: 8px 0;
+  color: var(--muted);
+}
+
+#csv-message.error {
+  color: var(--danger);
 }

@@ -1,40 +1,90 @@
+
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mi producto · proyecto de Lenguaje de Programación" />
-    <title>Mi producto</title>
+    <meta
+      name="description"
+      content="Gofundme Sys - Sistema de gestiÃ³n de campaÃ±as y tareas."
+    />
+    <title>Gofundme Sys | Panel de gestiÃ³n</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
+
   <body>
     <header class="site-header">
-      <h1>Mi producto</h1>
-      <p>Plantilla de ejemplo. Reemplaza esta pantalla por la de tu producto.</p>
+      <h1>Gofundme Sys</h1>
+      <p>Panel de gestiÃ³n y seguimiento del proyecto</p>
     </header>
 
     <main>
       <section aria-labelledby="new-task-title">
-        <h2 id="new-task-title">Nueva tarea</h2>
+        <h2 id="new-task-title">Crear nueva tarea</h2>
+
         <form id="task-form" novalidate>
           <label for="task-title">Título</label>
+
           <div class="row">
-            <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
+            <input
+              id="task-title"
+              name="title"
+              type="text"
+              maxlength="120"
+              required
+              autocomplete="off"
+              placeholder="Escribe una tarea..."
+            />
             <button type="submit">Agregar</button>
           </div>
+
           <p id="form-error" class="error" role="alert"></p>
         </form>
       </section>
 
       <section aria-labelledby="list-title">
-        <h2 id="list-title">Tareas <span id="task-count" class="count"></span></h2>
+        <div class="task-toolbar">
+          <h2 id="list-title">
+            GestiÃ³n de tareas
+            <span id="task-count" class="count"></span>
+          </h2>
+
+
+          <div class="history-controls">
+            <button id="undo-button" type="button" disabled>
+              Deshacer (Ctrl + Z)
+            </button>
+
+            <button id="redo-button" type="button" disabled>
+              Rehacer (Ctrl + Y)
+            </button>
+
+            <button id="export-csv-button" type="button">
+              Exportar CSV
+            </button>
+
+            <label for="import-csv-input">Importar CSV</label>
+            <input
+              id="import-csv-input"
+              type="file"
+              accept=".csv,text/csv"
+            />
+          </div>
+
+          <p id="csv-message" role="status" aria-live="polite"></p>
+
+        </div>
+
         <ul id="task-list" class="task-list"></ul>
-        <p id="empty-state" class="muted" hidden>Todavía no hay tareas.</p>
+
+        <p id="empty-state" class="muted" hidden>
+          No hay tareas registradas.
+        </p>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Lenguaje de Programación · 2026</p>
+      <p>Gofundme Sys Â· Sistema de gestiÃ³n de campaÃ±as y donaciones Â· 2026</p>
     </footer>
 
     <script type="module" src="./main.ts"></script>
