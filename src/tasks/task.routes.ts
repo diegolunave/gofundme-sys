@@ -11,6 +11,9 @@ import { z } from 'zod';
 import { TaskInput } from './task.model.ts';
 import type { TaskRepository } from './task.repository.ts';
 import type { OperationLog } from '../shared/operation-log.ts';
+import express from 'express';
+import { tasksToCsv, csvToTasks, CsvFormatError } from './task.csv.ts';
+
 
 const IdParam = z.coerce.number().int().positive();
 
@@ -19,6 +22,56 @@ export function createTaskRouter(
   operationLog?: OperationLog,
 ): Router {
   const router = Router();
+
+  router.get('/export', async (_req, res) => {
+    const allTasks = await tasks.listAll();
+    const csv = tasksToCsv(allTasks);
+
+    res
+      .status(200)
+      .type('text/csv')
+      .attachment('tareas.csv')
+      .send(csv);
+  });
+
+  router.post(
+    '/import',
+    express.text({ type: 'text/csv', limit: '1mb' }),
+    async (req, res) => {
+      if (typeof req.body !== 'string') {
+        res.status(400).json({ error: 'El contenido debe ser un archivo CSV' });
+        return;
+      }
+
+      let importedTasks;
+
+      try {
+        importedTasks = csvToTasks(req.body);
+      } catch (error) {
+        if (error instanceof CsvFormatError || error instanceof z.ZodError) {
+          res.status(400).json({ error: 'Archivo CSV no válido' });
+          return;
+        }
+
+        throw error;
+      }
+
+      const createdTasks = await tasks.createMany(importedTasks);
+
+      for (const task of createdTasks) {
+        await operationLog?.write({
+          action: 'create',
+          entity: 'task',
+          id: task.id,
+        });
+      }
+
+      res.status(201).json({
+        message: 'Tareas importadas correctamente',
+        count: createdTasks.length,
+      });
+    },
+  );
 
   router.get('/', async (_req, res) => {
     res.json(await tasks.list());

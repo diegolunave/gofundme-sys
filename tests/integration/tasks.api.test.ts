@@ -65,4 +65,76 @@ describe('API /api/tasks', () => {
     expect(res.body.title).toBe(malicious);
     expect((await request(app).get('/api/tasks')).body).toHaveLength(1);
   });
+
+
+  it('importa tareas desde un archivo CSV', async () => {
+    const csv = [
+      'title,done',
+      '"Estudiar SQL",false',
+      '"Entregar proyecto",true',
+    ].join('\r\n');
+
+    const res = await request(app)
+      .post('/api/tasks/import')
+      .set('Content-Type', 'text/csv')
+      .send(csv);
+
+    expect(res.status).toBe(201);
+    expect(res.body.count).toBe(2);
+
+    const list = await request(app).get('/api/tasks');
+
+    expect(list.body).toHaveLength(2);
+    expect(list.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ title: 'Estudiar SQL', done: false }),
+        expect.objectContaining({ title: 'Entregar proyecto', done: true }),
+      ]),
+    );
+  });
+
+  it('exporta todas las tareas en formato CSV', async () => {
+    await request(app).post('/api/tasks').send({ title: 'Primera tarea' });
+    await request(app).post('/api/tasks').send({ title: 'Segunda tarea' });
+
+    const res = await request(app).get('/api/tasks/export');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/csv');
+    expect(res.headers['content-disposition']).toContain('tareas.csv');
+    expect(res.text).toContain('title,done');
+    expect(res.text).toContain('"Primera tarea",false');
+    expect(res.text).toContain('"Segunda tarea",false');
+  });
+
+  it('rechaza archivos CSV inválidos sin insertar tareas', async () => {
+    const csv = 'nombre,estado\r\n"Estudiar",false';
+
+    const res = await request(app)
+      .post('/api/tasks/import')
+      .set('Content-Type', 'text/csv')
+      .send(csv);
+
+    expect(res.status).toBe(400);
+
+    const list = await request(app).get('/api/tasks');
+
+    expect(list.body).toHaveLength(0);
+  });
+
+  it('acepta un CSV vacío sin crear tareas', async () => {
+  const res = await request(app)
+    .post('/api/tasks/import')
+    .set('Content-Type', 'text/csv')
+    .send('title,done');
+
+  expect(res.status).toBe(201);
+  expect(res.body.count).toBe(0);
+  expect(res.body.tasks).toBeUndefined();
+
+  const list = await request(app).get('/api/tasks');
+
+  expect(list.body).toHaveLength(0);
+});
+
 });

@@ -6,16 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Gofundme Sys - Sistema de gestión de campañas y tareas."
+      content="Gofundme Sys - Sistema de gestiÃ³n de campaÃ±as y tareas."
     />
-    <title>Gofundme Sys | Panel de gestión</title>
+    <title>Gofundme Sys | Panel de gestiÃ³n</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
 
   <body>
     <header class="site-header">
       <h1>Gofundme Sys</h1>
-      <p>Panel de gestión y seguimiento del proyecto</p>
+      <p>Panel de gestiÃ³n y seguimiento del proyecto</p>
     </header>
 
     <main>
@@ -23,7 +23,7 @@
         <h2 id="new-task-title">Crear nueva tarea</h2>
 
         <form id="task-form" novalidate>
-          <label for="task-title">Título</label>
+          <label for="task-title">TÃ­tulo</label>
 
           <div class="row">
             <input
@@ -45,9 +45,10 @@
       <section aria-labelledby="list-title">
         <div class="task-toolbar">
           <h2 id="list-title">
-            Gestión de tareas
+            GestiÃ³n de tareas
             <span id="task-count" class="count"></span>
           </h2>
+
 
           <div class="history-controls">
             <button id="undo-button" type="button" disabled>
@@ -57,7 +58,21 @@
             <button id="redo-button" type="button" disabled>
               Rehacer (Ctrl + Y)
             </button>
+
+            <button id="export-csv-button" type="button">
+              Exportar CSV
+            </button>
+
+            <label for="import-csv-input">Importar CSV</label>
+            <input
+              id="import-csv-input"
+              type="file"
+              accept=".csv,text/csv"
+            />
           </div>
+
+          <p id="csv-message" role="status" aria-live="polite"></p>
+
         </div>
 
         <ul id="task-list" class="task-list"></ul>
@@ -69,7 +84,7 @@
     </main>
 
     <footer class="site-footer">
-      <p>Gofundme Sys · Sistema de gestión de campañas y donaciones · 2026</p>
+      <p>Gofundme Sys Â· Sistema de gestiÃ³n de campaÃ±as y donaciones Â· 2026</p>
     </footer>
 
     <script type="module" src="./main.ts"></script>

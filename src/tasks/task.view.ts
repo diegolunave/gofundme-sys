@@ -22,6 +22,9 @@ export function startTaskView(): void {
   const list = byId<HTMLUListElement>('task-list');
   const count = byId<HTMLSpanElement>('task-count');
   const emptyState = byId<HTMLParagraphElement>('empty-state');
+  const exportCsvButton = byId<HTMLButtonElement>('export-csv-button');
+  const importCsvInput = byId<HTMLInputElement>('import-csv-input');
+  const csvMessage = byId<HTMLParagraphElement>('csv-message');
 
   const undoStack = new Stack<HistoryAction>();
   const redoStack = new Stack<HistoryAction>();
@@ -86,6 +89,60 @@ export function startTaskView(): void {
   });
 
   let tasks: Task[] = [];
+
+  exportCsvButton.addEventListener('click', async () => {
+    csvMessage.textContent = '';
+    csvMessage.classList.remove('error');
+
+    try {
+      const file = await taskApi.exportCsv();
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = 'tareas.csv';
+      link.click();
+
+      URL.revokeObjectURL(url);
+      csvMessage.textContent = 'Archivo CSV exportado correctamente.';
+    } catch (error) {
+      csvMessage.classList.add('error');
+      csvMessage.textContent =
+        error instanceof Error ? error.message : 'No se pudo exportar el CSV.';
+    }
+  });
+
+  importCsvInput.addEventListener('change', async () => {
+    const file = importCsvInput.files?.[0];
+
+    if (!file) return;
+
+    csvMessage.textContent = '';
+    csvMessage.classList.remove('error');
+
+    try {
+      const csv = await file.text();
+      const result = await taskApi.importCsv(csv);
+
+      tasks = await taskApi.list();
+
+      undoStack.clear();
+      redoStack.clear();
+      updateHistoryButtons();
+
+      render();
+
+      csvMessage.textContent =
+        `${result.count} tarea(s) importada(s) correctamente.`;
+    } catch (error) {
+      csvMessage.classList.add('error');
+      csvMessage.textContent =
+        error instanceof Error ? error.message : 'No se pudo importar el CSV.';
+    } finally {
+      importCsvInput.value = '';
+    }
+  });
+
 
   function render(): void {
     list.replaceChildren(

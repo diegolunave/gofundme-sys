@@ -1,6 +1,6 @@
-// Repositorio: el ÚNICO lugar donde se escribe SQL para la entidad "tasks".
+// Repositorio: el ÃšNICO lugar donde se escribe SQL para la entidad "tasks".
 // Regla de seguridad (H10.4 y H11.3): toda consulta es parametrizada ($1, $2...).
-// Nunca concatenes texto del usuario dentro del SQL: eso abre la puerta a la inyección SQL.
+// Nunca concatenes texto del usuario dentro del SQL: eso abre la puerta a la inyecciÃ³n SQL.
 import type { Pool } from '../shared/db.ts';
 import type { Task, TaskInput } from './task.model.ts';
 
@@ -26,6 +26,14 @@ export function createTaskRepository(pool: Pool) {
       return rows.map(toTask);
     },
 
+    async listAll(): Promise<Task[]> {
+      const { rows } = await pool.query<TaskRow>(
+        `SELECT ${COLUMNS} FROM tasks ORDER BY created_at DESC, id DESC`,
+      );
+
+      return rows.map(toTask);
+    },
+
     async findById(id: number): Promise<Task | null> {
       const { rows } = await pool.query<TaskRow>(`SELECT ${COLUMNS} FROM tasks WHERE id = $1`, [id]);
       const row = rows[0];
@@ -38,6 +46,40 @@ export function createTaskRepository(pool: Pool) {
         [input.title, input.done],
       );
       return toTask(rows[0]!);
+    },
+
+    async createMany(inputs: TaskInput[]): Promise<Task[]> {
+      if (inputs.length === 0) {
+        return [];
+      }
+
+      const client = await pool.connect();
+
+      try {
+        await client.query('BEGIN');
+
+        const createdTasks: Task[] = [];
+
+        for (const input of inputs) {
+          const { rows } = await client.query<TaskRow>(
+            `INSERT INTO tasks (title, done)
+            VALUES ($1, $2)
+            RETURNING ${COLUMNS}`,
+            [input.title, input.done],
+          );
+
+          createdTasks.push(toTask(rows[0]!));
+        }
+
+        await client.query('COMMIT');
+
+        return createdTasks;
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
     },
 
     async restore(id: number, input: TaskInput): Promise<Task> {
