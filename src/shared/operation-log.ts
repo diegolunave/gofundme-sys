@@ -16,7 +16,7 @@
 // En la defensa te preguntarán: ¿qué es un descriptor?, ¿por qué hay que cerrarlo?,
 // ¿qué pasa si el proceso muere sin cerrarlo?
 
-import { open } from 'node:fs/promises';
+import { mkdir, open } from 'node:fs/promises';
 
 export type OperationLog = {
   write(entry: { action: string; entity: string; id?: number }): Promise<void>;
@@ -24,6 +24,8 @@ export type OperationLog = {
 };
 
 export async function openOperationLog(path: string): Promise<OperationLog> {
+  await mkdir('data', { recursive: true });
+
   const handle = await open(path, 'a');
 
   console.log('Descriptor de archivo:', handle.fd);
