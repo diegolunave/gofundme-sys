@@ -36,7 +36,7 @@ export function createTaskRouter(
 
   router.post(
     '/import',
-    express.text({ type: 'text/csv', limit: '1mb' }),
+    express.text({ type: 'text/csv', limit: '5mb' }),
     async (req, res) => {
       if (typeof req.body !== 'string') {
         res.status(400).json({ error: 'El contenido debe ser un archivo CSV' });
