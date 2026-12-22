@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>H3.5 · Medición de memoria</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+      body { margin: 0; padding: 2rem; background: #111827; color: #f3f4f6; }
+      main { max-width: 850px; margin: 0 auto; }
+      section { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+      button { border: 0; border-radius: 8px; padding: .65rem .9rem; margin: .25rem; cursor: pointer; background: #60a5fa; color: #111827; font-weight: 600; }
+      button.secondary { background: #9ca3af; }
+      button.danger { background: #fca5a5; }
+      input { padding: .6rem; border-radius: 8px; border: 1px solid #4b5563; width: 100px; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #111827; padding: 1rem; border-radius: 8px; }
+      .muted { color: #9ca3af; }
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Bonus H3.5 · Medición de memoria</h1>
+      <p class="muted">Prueba controlada de las estructuras implementadas en el proyecto. Cada botón crea 10.000 elementos y mantiene la instancia en memoria.</p>
+      <section>
+        <label for="amount">Cantidad de elementos por estructura:</label>
+        <input id="amount" type="number" min="1" max="100000" value="10000" />
+        <p class="muted">Usa la misma cantidad para cada estructura. Mide una estructura a la vez y toma un Heap snapshot antes y después.</p>
+        <div class="row">
+          <button id="list">Medir lista doble</button>
+          <button id="queue">Medir cola</button>
+          <button id="stack">Medir pila</button>
+          <button id="hash">Medir tabla hash</button>
+        </div>
+        <div class="row">
+          <button id="clear" class="danger">Liberar instancias de prueba</button>
+          <button id="report" class="secondary">Actualizar lectura de memoria</button>
+        </div>
+      </section>
+      <section>
+        <h2>Estado de la prueba</h2>
+        <pre id="status">Aún no se ha creado ninguna estructura.</pre>
+        <p id="memory" class="muted">La lectura de memoria del navegador todavía no está disponible.</p>
+      </section>
+      <section>
+        <h2>Procedimiento para la evidencia</h2>
+        <ol>
+          <li>Recarga esta página para comenzar con una sesión limpia.</li>
+          <li>Abre DevTools → Memory → Heap snapshot y toma una captura inicial.</li>
+          <li>Vuelve a la página y crea una sola estructura con 10.000 elementos.</li>
+          <li>Toma otro Heap snapshot y registra el tamaño total y los objetos de la clase.</li>
+          <li>Repite el proceso por separado para cada estructura, recargando la página entre mediciones.</li>
+        </ol>
+        <p class="muted">Los snapshots incluyen el entorno de Vite, el navegador y la aplicación. No atribuyas todo el heap a la estructura. Compara snapshots de la misma sesión y condiciones.</p>
+      </section>
+    </main>
+    <script type="module" src="/memory-benchmark.ts"></script>
+  </body>
+</html>
