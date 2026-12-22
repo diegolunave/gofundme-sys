@@ -2,10 +2,14 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { CampaignInput } from './campaign.model.ts';
 import type { CampaignRepository } from './campaign.repository.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
 
 const CampaignId = z.string().regex(/^[1-9]\d*$/, 'ID no válido');
 
-export function createCampaignRouter(repository: CampaignRepository) {
+export function createCampaignRouter(
+  repository: CampaignRepository,
+  operationLog?: OperationLog,
+) {
   const router = Router();
 
   router.get('/', async (_req, res, next) => {
@@ -37,6 +41,12 @@ export function createCampaignRouter(repository: CampaignRepository) {
       const input = CampaignInput.parse(req.body);
       const campaign = await repository.create(input);
 
+      await operationLog?.write({
+        action: 'create',
+        entity: 'campaign',
+        id: Number(campaign.id),
+      });
+
       res.status(201).json(campaign);
     } catch (error) {
       next(error);
@@ -54,6 +64,12 @@ export function createCampaignRouter(repository: CampaignRepository) {
         return;
       }
 
+      await operationLog?.write({
+        action: 'update',
+        entity: 'campaign',
+        id: Number(id),
+      });
+
       res.json(campaign);
     } catch (error) {
       next(error);
@@ -69,6 +85,12 @@ export function createCampaignRouter(repository: CampaignRepository) {
         res.status(404).json({ error: 'Campaña no encontrada' });
         return;
       }
+
+      await operationLog?.write({
+        action: 'delete',
+        entity: 'campaign',
+        id: Number(id),
+      });
 
       res.status(204).send();
     } catch (error) {

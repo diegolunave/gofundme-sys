@@ -2,6 +2,12 @@
 // src/app/web/main.ts la arranca con startTaskView().
 import { taskApi } from './task.api.ts';
 import type { Task } from './task.model.ts';
+import { Stack } from '../shared/structures/stack.ts';
+
+type HistoryAction = {
+  undo: () => Promise<void>;
+  redo: () => Promise<void>;
+};
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -16,6 +22,68 @@ export function startTaskView(): void {
   const list = byId<HTMLUListElement>('task-list');
   const count = byId<HTMLSpanElement>('task-count');
   const emptyState = byId<HTMLParagraphElement>('empty-state');
+
+  const undoStack = new Stack<HistoryAction>();
+  const redoStack = new Stack<HistoryAction>();
+
+  const undoButton = byId<HTMLButtonElement>('undo-button');
+  const redoButton = byId<HTMLButtonElement>('redo-button');
+
+  function updateHistoryButtons(): void {
+    undoButton.disabled = undoStack.isEmpty();
+    redoButton.disabled = redoStack.isEmpty();
+  }
+
+  async function undo(): Promise<void> {
+    const action = undoStack.pop();
+
+    if (!action) return;
+
+    try {
+      await action.undo();
+      redoStack.push(action);
+      updateHistoryButtons();
+    } catch {
+      undoStack.push(action);
+      formError.textContent = 'No se pudo deshacer la acción.';
+    }
+  }
+
+  async function redo(): Promise<void> {
+    const action = redoStack.pop();
+
+    if (!action) return;
+
+    try {
+      await action.redo();
+      undoStack.push(action);
+      updateHistoryButtons();
+    } catch {
+      redoStack.push(action);
+      formError.textContent = 'No se pudo rehacer la acción.';
+    }
+  }
+
+  function registerAction(action: HistoryAction): void {
+    undoStack.push(action);
+    redoStack.clear();
+    updateHistoryButtons();
+  }
+
+  undoButton.addEventListener('click', () => void undo());
+  redoButton.addEventListener('click', () => void redo());
+
+  document.addEventListener('keydown', (event) => {
+    if (event.ctrlKey && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      void undo();
+    }
+
+    if (event.ctrlKey && event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      void redo();
+    }
+  });
 
   let tasks: Task[] = [];
 
@@ -56,29 +124,113 @@ export function startTaskView(): void {
   }
 
   async function toggle(task: Task): Promise<void> {
-    const updated = await taskApi.update(task.id, { title: task.title, done: !task.done });
+    const previousState = { ...task };
+    const newState = { ...task, done: !task.done };
+
+    const updated = await taskApi.update(task.id, {
+      title: newState.title,
+      done: newState.done,
+    });
+
     tasks = tasks.map((t) => (t.id === updated.id ? updated : t));
+
+    registerAction({
+      undo: async () => {
+        const restored = await taskApi.update(task.id, {
+          title: previousState.title,
+          done: previousState.done,
+        });
+
+        tasks = tasks.map((t) => (t.id === restored.id ? restored : t));
+        render();
+      },
+
+      redo: async () => {
+        const repeated = await taskApi.update(task.id, {
+          title: newState.title,
+          done: newState.done,
+        });
+
+        tasks = tasks.map((t) => (t.id === repeated.id ? repeated : t));
+        render();
+      },
+    });
+
     render();
   }
 
   async function removeTask(task: Task): Promise<void> {
-    await taskApi.remove(task.id);
-    tasks = tasks.filter((t) => t.id !== task.id);
+    const deletedTask = { ...task };
+
+    await taskApi.remove(deletedTask.id);
+
+    tasks = tasks.filter((t) => t.id !== deletedTask.id);
+
+    let currentTask = deletedTask;
+
+    registerAction({
+      undo: async () => {
+        const restored = await taskApi.restore(currentTask.id, {
+          title: currentTask.title,
+          done: currentTask.done,
+        });
+
+        currentTask = restored;
+        tasks = [restored, ...tasks];
+        render();
+      },
+
+      redo: async () => {
+        await taskApi.remove(currentTask.id);
+
+        tasks = tasks.filter((t) => t.id !== currentTask.id);
+        render();
+      },
+    });
+
     render();
   }
 
   form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    formError.textContent = '';
-    try {
-      const created = await taskApi.create({ title: titleInput.value, done: false });
-      tasks = [created, ...tasks];
-      titleInput.value = '';
-      render();
-    } catch (error) {
-      formError.textContent = error instanceof Error ? error.message : 'No se pudo guardar';
-    }
-  });
+  event.preventDefault();
+  formError.textContent = '';
+
+  try {
+    const created = await taskApi.create({
+      title: titleInput.value,
+      done: false,
+    });
+
+    tasks = [created, ...tasks];
+    titleInput.value = '';
+
+    let currentTask = created;
+
+    registerAction({
+      undo: async () => {
+        await taskApi.remove(currentTask.id);
+        tasks = tasks.filter((task) => task.id !== currentTask.id);
+        render();
+      },
+
+      redo: async () => {
+        const recreated = await taskApi.restore(currentTask.id, {
+          title: currentTask.title,
+          done: currentTask.done,
+        });
+
+        currentTask = recreated;
+        tasks = [recreated, ...tasks];
+        render();
+      },
+    });
+
+    render();
+  } catch (error) {
+    formError.textContent =
+      error instanceof Error ? error.message : 'No se pudo guardar';
+  }
+});
 
   load().catch(() => {
     formError.textContent = 'No se pudo conectar con la API. ¿Está corriendo `npm run dev`?';

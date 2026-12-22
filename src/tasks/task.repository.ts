@@ -40,6 +40,18 @@ export function createTaskRepository(pool: Pool) {
       return toTask(rows[0]!);
     },
 
+    async restore(id: number, input: TaskInput): Promise<Task> {
+      const { rows } = await pool.query<TaskRow>(
+        `INSERT INTO tasks (id, title, done)
+        OVERRIDING SYSTEM VALUE
+        VALUES ($1, $2, $3)
+        RETURNING ${COLUMNS}`,
+        [id, input.title, input.done],
+      );
+
+      return toTask(rows[0]!);
+    },
+
     async update(id: number, input: TaskInput): Promise<Task | null> {
       const { rows } = await pool.query<TaskRow>(
         `UPDATE tasks SET title = $2, done = $3 WHERE id = $1 RETURNING ${COLUMNS}`,
